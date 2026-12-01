@@ -678,10 +678,27 @@ window.CENE_SALUD=[
  addEventListener('pointerdown',function(){ui=true},{capture:true,passive:true});
  var L=[];window.CENE_SALUD.forEach(function(d){d.v.forEach(function(s,k){L.push({t:d.t,l:String.fromCharCode(65+k),s:BASE+s})})});
  N=L.length;
+ var SHI='<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>',DLI='<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
+ function acciones(d,it){
+  var url=new URL(it.s,location.href).href,pg=location.href.split('#')[0].split('?')[0];
+  var tx='CENESPHE: '+it.t+' (Video '+it.l+'). Aprende sobre tu salud. San Pablo Huixtepec, Oaxaca. WhatsApp 951 651 6815';
+  var fn='cenesphe-'+it.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-video-'+it.l.toLowerCase()+'.mp4';
+  function blob(){return fetch(url).then(function(r){return r.blob()}).catch(function(){return null})}
+  function bt(h,et,fx){var b=document.createElement('button');b.type='button';b.innerHTML=h;b.setAttribute('aria-label',et);b.title=et;b.addEventListener('click',function(e){e.stopPropagation();fx()});return b}
+  var w=document.createElement('div');w.className='sl-acc';w.style.cssText='margin-top:12px;text-align:center';
+  var ac=document.createElement('div');ac.className='pm-acc';
+  ac.appendChild(bt(SHI,'Compartir video',function(){blob().then(function(b){var f=null;try{if(b)f=new File([b],fn,{type:'video/mp4'})}catch(e){}
+   if(navigator.share){var o={title:'CENESPHE: '+it.t,text:tx,url:pg};if(f&&navigator.canShare&&navigator.canShare({files:[f]}))o={title:o.title,text:tx+' '+pg,files:[f]};navigator.share(o).catch(function(){});return}
+   window.open('https://wa.me/?text='+encodeURIComponent(tx+' '+pg),'_blank','noopener')})}));
+  ac.appendChild(bt(DLI,'Descargar video',function(){blob().then(function(b){var u=b?URL.createObjectURL(b):url,a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();if(b)URL.revokeObjectURL(u)},1500)})}));
+  var wa=document.createElement('a');wa.className='pc-cta';wa.target='_blank';wa.rel='noopener';wa.style.cssText='display:inline-block;margin-top:12px';
+  wa.href='https://wa.me/529516516815?text='+encodeURIComponent('Hola, vi el video de CENESPHE sobre '+it.t+' y quiero informaci\u00f3n.');wa.textContent='Preguntar por WhatsApp';
+  w.appendChild(ac);w.appendChild(wa);d.appendChild(w);
+ }
  function slide(it,clone){
   var d=document.createElement('div');d.className='sl-slide';if(clone)d.setAttribute('data-clone','1');
   d.innerHTML='<div class="sl-nom"></div><div class="sl-ver"></div><div class="sl-box"><video playsinline muted preload="'+(clone?'metadata':'auto')+'" src="'+it.s+(clone?'#t=0.1':'')+'"></video><button type="button" class="sl-snd" aria-label="Activar o quitar sonido">\uD83D\uDD07</button><button type="button" class="sl-pp" aria-label="Pausar o reproducir">\u25B6</button></div>';
-  d.querySelector('.sl-nom').textContent=it.t;d.querySelector('.sl-ver').textContent='Video '+it.l;
+  d.querySelector('.sl-nom').textContent=it.t;d.querySelector('.sl-ver').textContent='Video '+it.l;acciones(d,it);
   return d;
  }
  L.forEach(function(it){tr.appendChild(slide(it,false))});
