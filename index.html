@@ -1428,6 +1428,12 @@ setInterval(f,1000);setTimeout(f,300)})();</script>
 })();
 </script>
 
+<style id="pm7-css">@media(max-width:760px){body.pm7-mini .chat-panel{bottom:calc(var(--pm7h,160px) + 90px)!important}body.pm7-mini .chat-msgs{max-height:165px!important}}</style>
+<script id="pm7-js">
+(function(){setInterval(function(){var m=document.querySelector('.mini-repro');var on=m&&m.classList.contains('visible')&&!m.classList.contains('pm-oculto')&&getComputedStyle(m).display!=='none';
+if(on){document.documentElement.style.setProperty('--pm7h',Math.round(m.getBoundingClientRect().height)+'px')}document.body.classList.toggle('pm7-mini',!!on)},300)})();
+</script>
+
 </body>
                                </html>
 
