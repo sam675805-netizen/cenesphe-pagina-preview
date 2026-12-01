@@ -930,6 +930,7 @@ header{
 
 
 <script src="cene-datos.js?v=20261130z63"></script>
+<style>.mini-repro .mr-lista{max-height:78px;overflow:auto;display:flex;flex-direction:column;background:#0b2650}.mini-repro .mr-lista button{background:none;border:0;border-top:1px solid rgba(255,255,255,.18);color:#fff;font-size:.62rem;line-height:1.15;text-align:left;padding:5px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-repro .mr-lista button.on{background:#17a58f;font-weight:700}.mini-repro .mr-lista button.off{opacity:.5}</style>
 <script>
 /* ===== Carrusel de promociones (datos en cene-datos.js: window.CENE_PROMOS) ===== */
 (function(){
@@ -959,8 +960,16 @@ header{
  try{miniCerrado=localStorage.getItem('cene-mini-cerrado')==='1'}catch(e){}
  if(P.some(function(x){return x.vb64})){
   mini=document.createElement('div');mini.className='mini-repro';mini.setAttribute('aria-label','Video de promociones');
-  mini.innerHTML='<video playsinline loop muted preload="auto"></video><div class="mr-barra"><button type="button" data-a="snd" aria-label="Activar o quitar sonido" title="Sonido">\uD83D\uDD07</button><button type="button" data-a="pp" aria-label="Pausar o reproducir" title="Pausa">\u23F8</button><button type="button" data-a="exp" aria-label="Ver promociones" title="Ver promociones">\u26F6</button><button type="button" data-a="x" aria-label="Cerrar video" title="Cerrar">\u2715</button></div>';
+  mini.innerHTML='<video playsinline muted preload="auto"></video><div class="mr-barra"><button type="button" data-a="snd" aria-label="Activar o quitar sonido" title="Sonido">\uD83D\uDD07</button><button type="button" data-a="pp" aria-label="Pausar o reproducir" title="Pausa">\u23F8</button><button type="button" data-a="exp" aria-label="Ver promociones" title="Ver promociones">\u26F6</button><button type="button" data-a="x" aria-label="Cerrar video" title="Cerrar">\u2715</button></div><div class="mr-lista" role="list" aria-label="Lista de reproducci\u00f3n"></div>';
   document.body.appendChild(mini);mv=mini.querySelector('video');
+  var PL=[];P.forEach(function(x){if(x.vb64)PL.push({t:String(x.t||'Video').replace(/^Video\s+Promociones\s*/i,'')||String(x.t),vp:x.vp||'promo-video-b64-',url:null})});
+  var plIdx=-1,lista=mini.querySelector('.mr-lista');
+  function plPinta(){lista.innerHTML=PL.map(function(it,k){return '<button type="button" role="listitem" data-k="'+k+'" class="'+(k===plIdx?'on':'')+(it.url?'':' off')+'">'+(k===plIdx?'\u25B6 ':(k+1)+'. ')+esc(it.t)+'</button>'}).join('')}
+  function plSel(k,play){var it=PL[k];if(!it||!it.url)return;plIdx=k;if(mv.getAttribute('src')!==it.url)mv.src=it.url;try{mv.currentTime=0}catch(e){}plPinta();if(play!==false){var pr=mv.play();if(pr&&pr.catch)pr.catch(function(){mv.muted=true;mv.play().catch(function(){})})}}
+  function plSig(){for(var s=1;s<=PL.length;s++){var k=(plIdx+s)%PL.length;if(PL[k].url){plSel(k);return}}}
+  mv.addEventListener('ended',plSig);
+  lista.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();usuarioInteractuo=true;var k=+b.getAttribute('data-k');if(PL[k]&&PL[k].url){plSel(k);var pp=mini.querySelector('[data-a=pp]');if(pp)pp.textContent='\u23F8'}});
+  plPinta();
   mini.querySelector('.mr-barra').addEventListener('click',function(e){
    var b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();var a=b.getAttribute('data-a');
    if(a==='snd'){usuarioInteractuo=true;mv.muted=!mv.muted;b.textContent=mv.muted?'\uD83D\uDD07':'\uD83D\uDD0A';if(mv.paused){var pr2=mv.play();if(pr2&&pr2.catch)pr2.catch(function(){mv.muted=true;b.textContent='\uD83D\uDD07';mv.play().catch(function(){})})}}
@@ -977,7 +986,7 @@ header{
    for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
    v.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
    var s=v.closest('.pc-videobox').querySelector('.pc-vcargando');if(s)s.remove();
-   if(mini&&mv&&!mv.getAttribute('src')&&/promo-dic/.test(v.getAttribute('data-vp')||''))mv.src=v.src;
+   if(mini&&mv){for(var q=0;q<PL.length;q++){if(PL[q].vp===v.getAttribute('data-vp')){PL[q].url=v.src;break}}if(!mv.getAttribute('src')){for(var q2=0;q2<PL.length;q2++){if(PL[q2].url){plSel(q2,false);break}}}else plPinta()}
    try{
     var sl=v.closest('.pc-slide'),idxA=Math.round(track.scrollLeft/paso());
     if(sl&&typeof playVideo==='function'){videoArmado=true;if(Array.prototype.indexOf.call(track.children,sl)===idxA&&v.paused){v.currentTime=0;playVideo(v,null)}}
@@ -1037,8 +1046,7 @@ header{
    }
    function reanudarGlide(ms){clearTimeout(resumeTimer);resumeTimer=setTimeout(function(){if(auto)glideStart()},ms)}
    function intentoReanudar(){
-    var v=videoDe(track.children[pos()]);
-    if(v&&!v.paused&&!v.ended){resumeTimer=setTimeout(intentoReanudar,5000);return}
+    
     auto=true;glideStart();
    }
    function pausar(){auto=false;glideStop();setSnap('x mandatory');clearTimeout(resumeTimer)}
@@ -1061,7 +1069,7 @@ header{
    var wrapEl=track.closest('.pc-wrap');
    if(wrapEl){wrapEl.addEventListener('mouseenter',pausar);wrapEl.addEventListener('mouseleave',reanudar)}
    document.addEventListener('visibilitychange',function(){if(document.hidden)pausar();else reanudar()});
-   void 0;
+   reanudarGlide(1200);
  }else{prev.style.display='none';next.style.display='none'}
 })();
 </script>
