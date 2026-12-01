@@ -713,7 +713,7 @@ window.CENE_SALUD=[
   tr.style.scrollSnapType='';busy=false;
   if(i!==prev){var v=vid(i);try{v.currentTime=0}catch(e){}activa(i)}
  }
- tr.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){if(!busy)fin()},140)},{passive:true});
+ tr.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(fin,140)},{passive:true});
  function sig(){ir(idx+1,true)}
  function ant(){ir(idx===0?0:idx-1,true)}
  document.getElementById('sl-next').addEventListener('click',function(){ui=true;usr=false;sig()});
