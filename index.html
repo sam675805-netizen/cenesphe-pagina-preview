@@ -360,20 +360,17 @@
   .pc-slide .pm-info div+div{margin-top:6px}
   .pc-slide .pm-info b{color:var(--azul-osc);font-weight:700}
   .mini-repro.pm-oculto{opacity:0!important;pointer-events:none!important}
-  /* pm-grande v2: la lámina cabe en pantalla de teléfono con el botón visible */
-  .pc-slide{padding:16px 14px}
-  .pc-slide .pc-cuerpo{justify-content:space-between;gap:6px}
-  .pc-slide .pc-nom{font-size:1.85rem;line-height:1.1}
-  .pc-slide .pc-precio{font-size:4.8rem;margin:4px 0}
-  .pc-slide .pc-precio .pm-r{font-size:1.7rem}
-  .pc-slide .pc-precio .pm-b{font-size:12px;padding:3px 10px}
-  .pc-slide .pc-precio .pm-ah{font-size:14px;padding:4px 11px}
-  .pc-slide .pc-precio .pm-v{font-size:13.5px;margin-top:2px}
-  .pc-slide .pc-desc{font-size:.95rem;margin:0}
-  .pc-slide .pm-info{font-size:15px;line-height:1.35;padding:10px 12px;margin:0}
-  .pc-slide .pm-info .pm-cat{font-size:12.5px;margin-bottom:4px}
-  .pc-slide .pm-info div+div{margin-top:4px}
-  .pc-slide .pc-cta{font-size:1.05rem;padding:13px 26px;margin-top:6px}
+  /* pm-grande v3: solo el texto de siempre, más grande y repartido en todo el alto, cabe en el teléfono */
+  .pc-slide{padding:18px 14px;min-height:min(640px,calc(100svh - 150px))}
+  .pc-slide .pc-cuerpo{justify-content:space-evenly;flex:1}
+  .pc-slide .pc-nom{font-size:2.4rem;line-height:1.12}
+  .pc-slide .pc-precio{font-size:5.4rem;margin:0}
+  .pc-slide .pc-precio .pm-r{font-size:2.1rem}
+  .pc-slide .pc-precio .pm-b{font-size:14px;padding:4px 12px}
+  .pc-slide .pc-precio .pm-ah{font-size:17px;padding:5px 13px}
+  .pc-slide .pc-precio .pm-v{font-size:16px;margin-top:4px}
+  .pc-slide .pc-desc{font-size:1.2rem;margin:0}
+  .pc-slide .pc-cta{font-size:1.2rem;padding:15px 30px;margin-top:6px}
   .pc-slide .pm-info .pm-cat{display:inline-block;background:#e6f6f3;color:#0f766e;font-weight:700;font-size:11.5px;letter-spacing:.03em;padding:2px 8px;border-radius:999px;margin-bottom:6px}
   .pc-tit{font-family:'Poppins',sans-serif;font-weight:800;color:var(--azul-osc);font-size:1.05rem;margin-bottom:10px}
   .pc-wrap{position:relative}
@@ -1239,7 +1236,7 @@ document.querySelectorAll('[data-abrir-chat]').forEach(function(a){a.addEventLis
 })();
 </script>
 <script>/* Ahorro calculado con los precios de los datos (normal menos promo), sin inventar */(function(){function f(){document.querySelectorAll('.pc-slide .pc-precio').forEach(function(p){if(p.querySelector('.pm-ah'))return;var r=p.querySelector('.pm-r');if(!r)return;var n=parseFloat((p.textContent.match(/\$\s*([\d,]+)/)||[])[1].replace(/,/g,'')),g=parseFloat(r.textContent.replace(/[^\d.]/g,''));if(!(g>n&&n>0))return;var s=document.createElement('span');s.className='pm-ah';s.textContent='Ahorras $'+(g-n)+' ('+Math.round((g-n)/g*100)+'%)';var v=p.querySelector('.pm-v');p.insertBefore(s,v||null)})}setInterval(f,1000);setTimeout(f,300)})();</script>
-<script>/* Datos del estudio en la lámina de promoción: solo lo que ya existe en el catálogo */(function(){var M=null;function mapa(){if(M)return M;var D=window.CENE_DATOS;if(!D||!D.est)return null;M={};D.est.forEach(function(e){if(e.p&&e.p.t==='promocion'){M[String(e.pn||e.n).replace(/\s*\(PROMO\)\s*$/,'')]=e}});return M}function fila(box,k,v){var d=document.createElement('div'),b=document.createElement('b');b.textContent=k+': ';d.appendChild(b);d.appendChild(document.createTextNode(v));box.appendChild(d)}function f(){var m=mapa();if(!m)return;document.querySelectorAll('.pc-slide').forEach(function(s){if(s.querySelector('.pm-info'))return;var n=s.querySelector('.pc-nom'),c=s.querySelector('.pc-cuerpo');if(!n||!c||!s.querySelector('.pc-precio'))return;var e=m[n.textContent.trim()];if(!e)return;var box=document.createElement('div');box.className='pm-info';if(e.cat){var g=document.createElement('span');g.className='pm-cat';g.textContent=e.cat;box.appendChild(g)}if(e.i&&e.i.length<=60)fila(box,'Incluye',e.i);if(e.m)fila(box,'Muestra',e.m);if(e.en)fila(box,'Resultados',e.en);if(e.pr&&e.pr.t)fila(box,'Preparación',/^No son necesarias condiciones especiales\.?$/.test(e.pr.t)?'sin condiciones especiales':e.pr.t);if(!box.children.length)return;var d=c.querySelector('.pc-desc');c.insertBefore(box,d?d.nextSibling:null)})}setInterval(f,1000);setTimeout(f,300)})();</script>
+
 <script>/* El mini-reproductor sigue sonando, pero se oculta mientras el carrusel de promociones está a la vista para no tapar precios ni botones */(function(){var io=null,vis=false;function ap(){var m=document.querySelector('.mini-repro');if(m)m.classList.toggle('pm-oculto',vis)}function ini(){var s=document.querySelector('.pc-slide');if(!s||!s.parentElement)return;io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;ap()})},{threshold:0.25});io.observe(s.parentElement);clearInterval(w)}var w=setInterval(ini,500);setInterval(ap,500)})();</script>
 </body>
                                </html>
