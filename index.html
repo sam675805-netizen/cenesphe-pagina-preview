@@ -1470,7 +1470,7 @@ setInterval(f,1000);setTimeout(f,300)})();</script>
  var userPaused=false;
  function mini(){return document.querySelector('.mini-repro')}
  function carVideos(){return [].slice.call(document.querySelectorAll('#pc-track video,#salud-track video'))}
- function carVisible(){return ['promo-carrusel','salud-seccion'].some(function(id){var s=document.getElementById(id);if(!s)return false;var r=s.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight})}
+ function carVisible(){return ['promo-carrusel','salud-seccion'].some(function(id){var s=document.getElementById(id);if(!s)return false;var r=s.getBoundingClientRect();var h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);return h>0&&h>=0.4*Math.min(r.height,innerHeight)})}
  function playMini(mv){var p=mv.play();if(p&&p.catch)p.catch(function(){mv.muted=true;var q=mv.play();if(q&&q.catch)q.catch(function(){})})}
  document.addEventListener('play',function(e){
   var v=e.target;if(!v||v.tagName!=='VIDEO')return;
@@ -1540,7 +1540,7 @@ if(on){document.documentElement.style.setProperty('--pm7h',Math.round(m.getBound
 <style id="pm10-css">.mapa:has(.leaflet-popup) .mapa-fila,.mapa:has(.leaflet-popup) .mapa-sat-thumb,.mapa:has(.leaflet-popup) .mapa-volver,.mapa:has(.leaflet-popup) .leaflet-control-zoom{visibility:hidden!important}</style>
 <script id="pm12-js">
 (function(){var auto=false;
-function carVisible(){return ['promo-carrusel','salud-seccion'].some(function(id){var s=document.getElementById(id);if(!s)return false;var r=s.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight})}
+function carVisible(){return ['promo-carrusel','salud-seccion'].some(function(id){var s=document.getElementById(id);if(!s)return false;var r=s.getBoundingClientRect();var h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);return h>0&&h>=0.4*Math.min(r.height,innerHeight)})}
 setInterval(function(){var m=document.querySelector('.mini-repro');if(!m)return;
  if(!m.classList.contains('visible'))m.classList.add('visible');
  m.classList.remove('pm-oculto');
