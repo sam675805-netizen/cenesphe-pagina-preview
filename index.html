@@ -929,7 +929,7 @@ header{
 </script>
 
 
-<script src="cene-datos.js?v=20261130z61"></script>
+<script src="cene-datos.js?v=20261130z63"></script>
 <script>
 /* ===== Carrusel de promociones (datos en cene-datos.js: window.CENE_PROMOS) ===== */
 (function(){
@@ -939,7 +939,7 @@ header{
  track.innerHTML=P.map(function(x){
   var precio=x.p?'<div class="pc-precio">'+esc(x.p)+'</div>':'';
   var media='';
-  if(x.vb64)media='<div class="pc-videobox"><video class="pc-media" controls playsinline muted loop preload="none" poster="https://lh3.googleusercontent.com/d/16nMIsjSNskxEs3gzGukfbb5ZWZd6Cbo-=w480" data-vb64="'+esc(x.vb64)+'"></video><span class="pc-vcargando">Cargando video\u2026</span><button type="button" class="pc-sonido" aria-label="Activar o quitar sonido" title="Sonido">\ud83d\udd07</button></div>';
+  if(x.vb64)media='<div class="pc-videobox"><video class="pc-media" controls playsinline muted loop preload="none" poster="promo-dic-poster.jpg" data-vb64="'+esc(x.vb64)+'"></video><span class="pc-vcargando">Cargando video\u2026</span><button type="button" class="pc-sonido" aria-label="Activar o quitar sonido" title="Sonido">\ud83d\udd07</button></div>';
   else if(x.img)media='<img class="pc-media" src="'+esc(x.img)+'" alt="'+esc(x.t)+'">';
   else if(x.iframe)media='<iframe class="pc-media" src="'+esc(x.iframe)+'" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="'+esc(x.t)+'"></iframe>';
   else if(x.video)media='<video class="pc-media" src="'+esc(x.video)+'" controls playsinline preload="metadata"></video>';
@@ -971,7 +971,7 @@ header{
  }
  track.querySelectorAll('video[data-vb64]').forEach(function(v){
   var n=+v.getAttribute('data-vb64'),proms=[];
-  for(var i=1;i<=n;i++)proms.push(fetch('promo-video-b64-'+i+'.txt').then(function(r){if(!r.ok)throw 0;return r.text()}));
+  for(var i=1;i<=n;i++)proms.push(fetch('promo-dic-b64-'+i+'.txt').then(function(r){if(!r.ok)throw 0;return r.text()}));
   Promise.all(proms).then(function(parts){
    var b64=parts.join(''),bin=atob(b64),bytes=new Uint8Array(bin.length);
    for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
