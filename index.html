@@ -361,7 +361,8 @@
   .pc-slide .pm-info b{color:var(--azul-osc);font-weight:700}
   .mini-repro.pm-oculto{opacity:0!important;pointer-events:none!important}
   /* pm-grande v3: solo el texto de siempre, más grande y repartido en todo el alto, cabe en el teléfono */
-  .pc-slide{padding:18px 14px;min-height:min(640px,calc(100svh - 150px))}
+  .pc-slide{padding:18px 14px}
+  .pc-slide:has(.pc-precio){align-self:center;height:min(620px,calc(100svh - 150px));min-height:0;box-sizing:border-box}
   .pc-slide .pc-cuerpo{justify-content:space-evenly;flex:1}
   .pc-slide .pc-nom{font-size:2.4rem;line-height:1.12}
   .pc-slide .pc-precio{font-size:5.4rem;margin:0}
