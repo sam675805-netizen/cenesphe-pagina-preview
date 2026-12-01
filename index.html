@@ -929,7 +929,7 @@ header{
 </script>
 
 
-<script src="cene-datos.js?v=20261130z58"></script>
+<script src="cene-datos.js?v=20261130z59"></script>
 <script>
 /* ===== Carrusel de promociones (datos en cene-datos.js: window.CENE_PROMOS) ===== */
 (function(){
@@ -1265,7 +1265,13 @@ function compartir(d){var t=texto(d),u=location.href.split('#')[0].split('?')[0]
 if(navigator.share){var o={title:'CENESPHE: '+d.n,text:t,url:u};if(f&&navigator.canShare&&navigator.canShare({files:[f]}))o={title:o.title,text:t+' '+u,files:[f]};navigator.share(o).catch(function(){});return}
 var w='https://wa.me/?text='+encodeURIComponent(t+' '+u);window.open(w,'_blank','noopener')})}
 function boton(h,et,fn){var b=document.createElement('button');b.type='button';b.innerHTML=h;b.setAttribute('aria-label',et);b.title=et;b.addEventListener('click',function(e){e.stopPropagation();fn()});return b}
-function f(){document.querySelectorAll('.pc-slide').forEach(function(s){if(s.querySelector('.pm-acc'))return;var c=s.querySelector('.pc-cuerpo');if(!c||!s.querySelector('.pc-precio'))return;var d=datos(s);if(!d)return;var w=document.createElement('div');w.className='pm-acc';w.appendChild(boton(SH,'Compartir promoción',function(){compartir(datos(s))}));w.appendChild(boton(DL,'Descargar lámina',function(){bajar(datos(s))}));c.appendChild(w)})}
+function imgd(s){var im=s.querySelector('img.pc-media');return im&&/carrusel-dic-promos/.test(im.getAttribute('src')||'')?im:null}
+function blobImg(im){return fetch(im.src).then(function(r){return r.blob()}).catch(function(){return null})}
+function bajarImg(im){blobImg(im).then(function(b){var u=b?URL.createObjectURL(b):im.src,a=document.createElement('a');a.href=u;a.download='cenesphe-promociones-diciembre.png';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();if(b)URL.revokeObjectURL(u)},1500)})}
+function compartirImg(im){var t='Promociones de diciembre CENESPHE. Estudios de laboratorio, hasta agotar existencias. San Pablo Huixtepec, Oaxaca. WhatsApp 951 651 6815',u=location.href.split('#')[0].split('?')[0];blobImg(im).then(function(b){var f=null;try{if(b)f=new File([b],'cenesphe-promociones-diciembre.png',{type:'image/png'})}catch(e){}
+if(navigator.share){var o={title:'CENESPHE: Promociones de diciembre',text:t,url:u};if(f&&navigator.canShare&&navigator.canShare({files:[f]}))o={title:o.title,text:t+' '+u,files:[f]};navigator.share(o).catch(function(){});return}
+window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank','noopener')})}
+function f(){document.querySelectorAll('.pc-slide').forEach(function(s){if(s.querySelector('.pm-acc'))return;var c=s.querySelector('.pc-cuerpo');var im=imgd(s);if(c&&im){var w2=document.createElement('div');w2.className='pm-acc';w2.appendChild(boton(SH,'Compartir promoción',function(){compartirImg(im)}));w2.appendChild(boton(DL,'Descargar lámina',function(){bajarImg(im)}));c.appendChild(w2);return}if(!c||!s.querySelector('.pc-precio'))return;var d=datos(s);if(!d)return;var w=document.createElement('div');w.className='pm-acc';w.appendChild(boton(SH,'Compartir promoción',function(){compartir(datos(s))}));w.appendChild(boton(DL,'Descargar lámina',function(){bajar(datos(s))}));c.appendChild(w)})}
 setInterval(f,1000);setTimeout(f,300)})();</script>
 
 </body>
