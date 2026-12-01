@@ -796,7 +796,7 @@ header{
         document.getElementById('mapa-satelite').addEventListener('click',function(){if(esSat){mapa.removeLayer(satelite);calles.addTo(mapa);this.classList.remove('modo-mapa');this.setAttribute('aria-label','Cambiar a vista satélite')}else{mapa.removeLayer(calles);satelite.addTo(mapa);this.classList.add('modo-mapa');this.setAttribute('aria-label','Cambiar a vista de mapa')}esSat=!esSat});
         document.getElementById('mapa-full').addEventListener('click',function(){var c=document.querySelector('.mapa');if(document.fullscreenElement){if(document.exitFullscreen)document.exitFullscreen()}else if(c.requestFullscreen)c.requestFullscreen()});
         document.addEventListener('fullscreenchange',function(){setTimeout(function(){mapa.invalidateSize()},300)});
-        L.marker(CEN).addTo(mapa).bindPopup('<b>CENESPHE</b><br>Esquina Valerio Trujano y Av. Juárez');
+        L.marker(CEN).addTo(mapa).bindPopup(window.cenePopup?window.cenePopup():'<b>CENESPHE</b>',{maxWidth:290,minWidth:250,className:'cene-gm-popup'});
         var rutaCapa=null,marcPac=null;
         document.getElementById('mapa-centrar').addEventListener('click',function(){mapa.setView(CEN,17);var b=this;b.textContent='✓ Centrado';setTimeout(function(){b.innerHTML=window.CeneIco('📍 Centrar')},1600)});
         document.getElementById('mapa-ruta').addEventListener('click',function(){
@@ -957,10 +957,10 @@ header{
  }
  /* Mini reproductor flotante del video de promociones: esquina inferior derecha (encima del botón de WhatsApp, sin taparlo), botones sonido/pausa/expandir/cerrar; recuerda si el usuario lo cerró. */
  var mini=null,mv=null,miniCerrado=false;
- try{miniCerrado=localStorage.getItem('cene-mini-cerrado')==='1'}catch(e){}
+ 
  if(P.some(function(x){return x.vb64})){
   mini=document.createElement('div');mini.className='mini-repro';mini.setAttribute('aria-label','Video de promociones');
-  mini.innerHTML='<video playsinline muted preload="auto"></video><div class="mr-barra"><button type="button" data-a="snd" aria-label="Activar o quitar sonido" title="Sonido">\uD83D\uDD07</button><button type="button" data-a="pp" aria-label="Pausar o reproducir" title="Pausa">\u23F8</button><button type="button" data-a="exp" aria-label="Ver promociones" title="Ver promociones">\u26F6</button><button type="button" data-a="x" aria-label="Cerrar video" title="Cerrar">\u2715</button></div><div class="mr-lista" role="list" aria-label="Lista de reproducci\u00f3n"></div>';
+  mini.innerHTML='<video playsinline muted preload="auto"></video><div class="mr-barra"><button type="button" data-a="snd" aria-label="Activar o quitar sonido" title="Sonido">\uD83D\uDD07</button><button type="button" data-a="pp" aria-label="Pausar o reproducir" title="Pausa">\u23F8</button><button type="button" data-a="exp" aria-label="Ver promociones" title="Ver promociones">\u26F6</button></div><div class="mr-lista" role="list" aria-label="Lista de reproducci\u00f3n"></div>';
   document.body.appendChild(mini);mv=mini.querySelector('video');
   var PL=[];P.forEach(function(x){if(x.vb64)PL.push({t:String(x.t||'Video').replace(/^Video\s+Promociones\s*/i,'')||String(x.t),vp:x.vp||'promo-video-b64-',url:null})});
   var plIdx=-1,lista=mini.querySelector('.mr-lista');
@@ -987,7 +987,7 @@ header{
    for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
    v.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
    var s=v.closest('.pc-videobox').querySelector('.pc-vcargando');if(s)s.remove();
-   if(mini&&mv){for(var q=0;q<PL.length;q++){if(PL[q].vp===v.getAttribute('data-vp')){PL[q].url=v.src;break}}if(!mv.getAttribute('src')){for(var q2=0;q2<PL.length;q2++){if(PL[q2].url){plSel(q2,false);break}}}else plPinta()}
+   if(mini&&mv){for(var q=0;q<PL.length;q++){if(PL[q].vp===v.getAttribute('data-vp')){PL[q].url=v.src;break}}if(!mv.getAttribute('src')){if(PL[0]&&PL[0].url)plSel(0,false);else if(!window.__plT)window.__plT=setTimeout(function(){if(!mv.getAttribute('src')){for(var q2=0;q2<PL.length;q2++){if(PL[q2].url){plSel(q2,false);break}}}},9000)}else plPinta()}
    try{
     var sl=v.closest('.pc-slide'),idxA=Math.round(track.scrollLeft/paso());
     if(sl&&typeof playVideo==='function'){videoArmado=true;if(Array.prototype.indexOf.call(track.children,sl)===idxA&&v.paused){v.currentTime=0;playVideo(v,null)}}
@@ -1282,6 +1282,128 @@ if(navigator.share){var o={title:'CENESPHE: Promociones de diciembre',text:t,url
 window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank','noopener')})}
 function f(){document.querySelectorAll('.pc-slide').forEach(function(s){if(s.querySelector('.pm-acc'))return;var c=s.querySelector('.pc-cuerpo');var im=imgd(s);if(c&&im){var w2=document.createElement('div');w2.className='pm-acc';w2.appendChild(boton(SH,'Compartir promoción',function(){compartirImg(im)}));w2.appendChild(boton(DL,'Descargar lámina',function(){bajarImg(im)}));c.appendChild(w2);return}if(!c||!s.querySelector('.pc-precio'))return;var d=datos(s);if(!d)return;var w=document.createElement('div');w.className='pm-acc';w.appendChild(boton(SH,'Compartir promoción',function(){compartir(datos(s))}));w.appendChild(boton(DL,'Descargar lámina',function(){bajar(datos(s))}));c.appendChild(w)})}
 setInterval(f,1000);setTimeout(f,300)})();</script>
+
+<style id="pm5-css">
+@keyframes pm5pulse{0%,100%{box-shadow:0 0 0 0 rgba(23,165,143,.8),0 10px 30px rgba(11,38,80,.35)}50%{box-shadow:0 0 0 11px rgba(23,165,143,0),0 10px 30px rgba(11,38,80,.35)}}
+@keyframes pm5blink{0%,100%{opacity:1}50%{opacity:.2}}
+.mini-repro.pm5-llama{animation:pm5pulse 1.2s infinite}
+.mini-repro .mr-llama{position:absolute;left:0;right:0;top:0;width:100%;aspect-ratio:16/9;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(11,38,80,.6);color:#fff;font:800 .6rem/1.15 sans-serif;text-align:center;cursor:pointer;border:0;padding:0 4px}
+.mini-repro.pm5-llama .mr-llama{display:flex}
+.mini-repro .mr-llama b{font-size:1.6rem;line-height:1;animation:pm5blink 1s infinite}
+.mapa-sv{position:absolute;left:0;right:0;top:0;bottom:0;z-index:1300;background:#fff;display:none;flex-direction:column}
+.mapa-sv.on{display:flex}
+.mapa-sv iframe{flex:1;border:0;width:100%;min-height:0}
+.mapa-sv .sv-barra{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;background:#0b2650}
+.mapa-sv .sv-barra button,.mapa-sv .sv-barra a{background:#fff;color:#0b2650;border:0;border-radius:999px;padding:7px 12px;font:700 .78rem sans-serif;text-decoration:none;cursor:pointer}
+.cene-gm-popup .leaflet-popup-content-wrapper{border-radius:12px;padding:0}
+.cene-gm-popup .leaflet-popup-content{margin:0;width:250px!important}
+.gm-card{font:14px/1.35 Roboto,Arial,sans-serif;color:#202124;padding:14px 14px 10px}
+.gm-card h3{margin:0 18px 2px 0;font:500 1.1rem/1.2 Roboto,Arial,sans-serif;color:#202124}
+.gm-card .gm-sub{color:#5f6368;font-size:.8rem;margin-bottom:6px}
+.gm-card .gm-fila{display:flex;gap:8px;padding:5px 0;font-size:.82rem;align-items:flex-start}
+.gm-card .gm-fila i{font-style:normal;width:18px;flex:0 0 18px;text-align:center}
+.gm-acc{display:flex;justify-content:space-between;gap:2px;margin-top:8px;border-top:1px solid #e8eaed;padding-top:8px}
+.gm-acc a,.gm-acc button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#1a73e8;font:500 .66rem Arial,sans-serif;cursor:pointer;text-decoration:none;padding:0}
+.gm-acc .ic{width:36px;height:36px;border-radius:50%;border:1px solid #dadce0;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+</style>
+<script id="pm5-js">
+(function(){
+ var CEN=[16.8092874,-96.7860398],WA='529516516815';
+ var DIR='https://www.google.com/maps/dir/?api=1&destination='+CEN[0]+','+CEN[1];
+ var VER='https://www.google.com/maps/search/?api=1&query='+CEN[0]+','+CEN[1];
+ var SV='https://www.google.com/maps?q=&layer=c&cbll='+CEN[0]+','+CEN[1]+'&cbp=12,0,0,0,0&output=svembed';
+ var SVLINK='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+CEN[0]+','+CEN[1];
+ /* 3 y 2: ficha del laboratorio estilo Google Maps y vista de calle */
+ window.ceneCalle=function(){
+  var m=document.querySelector('.mapa');if(!m)return;
+  var o=m.querySelector('.mapa-sv');
+  if(!o){o=document.createElement('div');o.className='mapa-sv';
+   o.innerHTML='<div class="sv-barra"><button type="button" data-a="v">\u2039 Volver al mapa</button><a target="_blank" rel="noopener" href="'+SVLINK+'">Abrir en Google Maps</a></div><iframe title="Vista de calle de CENESPHE" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>';
+   m.appendChild(o);o.querySelector('[data-a=v]').addEventListener('click',function(){o.classList.remove('on')})}
+  var f=o.querySelector('iframe');if(!f.getAttribute('src'))f.src=SV;
+  o.classList.add('on');
+ };
+ window.cenePopup=function(){
+  return '<div class="gm-card"><h3>CENESPHE</h3><div class="gm-sub">Laboratorio CENESPHE</div>'
+  +'<div class="gm-fila"><i>\uD83D\uDCCD</i><span>Esquina Valerio Trujano y Av. Ju\u00e1rez, Barrio San Antonio, San Pablo Huixtepec, Zimat\u00e1n, Oaxaca</span></div>'
+  +'<div class="gm-fila"><i>\uD83D\uDD52</i><span>Lunes a domingo \u00b7 7:00 \u2013 19:00</span></div>'
+  +'<div class="gm-fila"><i>\uD83D\uDCAC</i><span>WhatsApp 951 651 6815</span></div>'
+  +'<div class="gm-acc">'
+  +'<a href="'+DIR+'" target="_blank" rel="noopener"><span class="ic">\uD83E\uDDED</span>C\u00f3mo llegar</a>'
+  +'<a href="https://wa.me/'+WA+'" target="_blank" rel="noopener"><span class="ic">\uD83D\uDCAC</span>WhatsApp</a>'
+  +'<button type="button" data-gm="calle"><span class="ic">\uD83D\uDC41\uFE0F</span>Vista de calle</button>'
+  +'<button type="button" data-gm="share"><span class="ic">\u2197\uFE0F</span>Compartir</button>'
+  +'</div></div>';
+ };
+ document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-gm]');if(!b)return;
+  var a=b.getAttribute('data-gm');
+  if(a==='calle'){e.preventDefault();var cb=document.querySelector('.leaflet-popup-close-button');if(cb)cb.click();window.ceneCalle()}
+  else if(a==='share'){e.preventDefault();
+   if(navigator.share){navigator.share({title:'CENESPHE',text:'Laboratorio CENESPHE, San Pablo Huixtepec',url:VER}).catch(function(){})}
+   else if(navigator.clipboard){navigator.clipboard.writeText(VER).then(function(){var s=b.querySelector('.ic');if(s)s.textContent='\u2713'}).catch(function(){window.open(VER,'_blank')})}
+   else window.open(VER,'_blank')}
+ });
+ function botonCalle(){
+  var fb=document.querySelector('.mapa .fila-bottom');
+  if(!fb||document.getElementById('mapa-calle'))return;
+  var b=document.createElement('button');b.type='button';b.className='mapa-mini';b.id='mapa-calle';b.textContent='\uD83D\uDC41\uFE0F Vista de calle';
+  b.addEventListener('click',window.ceneCalle);fb.appendChild(b);
+ }
+ botonCalle();setTimeout(botonCalle,1500);
+ /* 1: el asistente se abre solo al cargar la p\u00e1gina */
+ function abreChat(){
+  var fab=document.getElementById('chat-fab'),p=document.getElementById('chat-panel');
+  if(!fab||!p||p.classList.contains('abierto'))return;
+  fab.click();
+  try{var a=document.activeElement;if(a&&a.blur)a.blur()}catch(e){}
+ }
+ addEventListener('load',function(){setTimeout(abreChat,1500)});
+ /* 4 y 5: mini reproductor abierto al entrar, con llamada a reproducir, sin cierre, que reanuda solo; un solo video sonando a la vez */
+ var userPaused=false;
+ function mini(){return document.querySelector('.mini-repro')}
+ function carVideos(){var t=document.getElementById('pc-track');return t?[].slice.call(t.querySelectorAll('video')):[]}
+ function carVisible(){var s=document.getElementById('promo-carrusel');if(!s)return false;var r=s.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
+ function playMini(mv){var p=mv.play();if(p&&p.catch)p.catch(function(){mv.muted=true;var q=mv.play();if(q&&q.catch)q.catch(function(){})})}
+ document.addEventListener('play',function(e){
+  var v=e.target;if(!v||v.tagName!=='VIDEO')return;
+  var m=mini(),mv=m&&m.querySelector('video'),t=document.getElementById('pc-track');
+  if(mv&&v===mv){carVideos().forEach(function(c){if(!c.paused)c.pause()})}
+  else if(mv&&t&&t.contains(v)){if(!mv.paused)mv.pause()}
+ },true);
+ function setup(){
+  var m=mini();if(!m||m.__pm5)return;m.__pm5=1;
+  var mv=m.querySelector('video');
+  var ov=document.createElement('button');ov.type='button';ov.className='mr-llama';ov.setAttribute('aria-label','Reproducir con sonido');
+  ov.innerHTML='<b>\u25B6</b><span>Cargando video\u2026</span>';
+  m.insertBefore(ov,mv.nextSibling);
+  m.classList.add('visible','pm5-llama');
+  ov.addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();
+   if(!mv.getAttribute('src'))return;
+   userPaused=false;mv.muted=false;
+   var sb=m.querySelector('[data-a=snd]');if(sb)sb.textContent='\uD83D\uDD0A';
+   playMini(mv);m.classList.remove('pm5-llama');
+  });
+  m.addEventListener('click',function(e){
+   var b=e.target.closest('button');if(!b||b===ov)return;
+   if(b.getAttribute('data-a')==='pp')setTimeout(function(){userPaused=mv.paused},80);
+   else if(b.closest('.mr-lista'))userPaused=false;
+   m.classList.remove('pm5-llama');
+  },true);
+  document.addEventListener('pointerdown',function(){m.classList.remove('pm5-llama')},{once:true,capture:true});
+  setInterval(function(){
+   var sp=ov.querySelector('span');if(sp)sp.textContent=mv.getAttribute('src')?'Toca para ver con sonido':'Cargando video\u2026';
+   if(!mv.getAttribute('src')||m.classList.contains('min'))return;
+   if(!m.classList.contains('visible')||m.classList.contains('pm-oculto'))return;
+   if(carVisible())return;
+   if(carVideos().some(function(c){return !c.paused}))return;
+   if(mv.paused&&!userPaused&&!mv.ended)playMini(mv);
+  },1000);
+ }
+ setup();setInterval(setup,400);
+})();
+</script>
 
 </body>
                                </html>
