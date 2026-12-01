@@ -372,6 +372,11 @@
   .pc-slide .pc-precio .pm-v{font-size:16px;margin-top:4px}
   .pc-slide .pc-desc{font-size:1.2rem;margin:0}
   .pc-slide .pc-cta{font-size:1.2rem;padding:15px 30px;margin-top:6px}
+  .pc-slide .pm-acc{display:flex;justify-content:center;gap:14px;margin:0}
+  .pc-slide .pm-acc button{width:46px;height:46px;border-radius:50%;border:2px solid var(--teal);background:#fff;color:var(--teal);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pc-slide .pm-acc button:active{background:var(--teal);color:#fff}
+  .pc-slide .pm-acc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
   .pc-slide .pm-info .pm-cat{display:inline-block;background:#e6f6f3;color:#0f766e;font-weight:700;font-size:11.5px;letter-spacing:.03em;padding:2px 8px;border-radius:999px;margin-bottom:6px}
   .pc-tit{font-family:'Poppins',sans-serif;font-weight:800;color:var(--azul-osc);font-size:1.05rem;margin-bottom:10px}
   .pc-wrap{position:relative}
@@ -1239,6 +1244,30 @@ document.querySelectorAll('[data-abrir-chat]').forEach(function(a){a.addEventLis
 <script>/* Ahorro calculado con los precios de los datos (normal menos promo), sin inventar */(function(){function f(){document.querySelectorAll('.pc-slide .pc-precio').forEach(function(p){if(p.querySelector('.pm-ah'))return;var r=p.querySelector('.pm-r');if(!r)return;var n=parseFloat((p.textContent.match(/\$\s*([\d,]+)/)||[])[1].replace(/,/g,'')),g=parseFloat(r.textContent.replace(/[^\d.]/g,''));if(!(g>n&&n>0))return;var s=document.createElement('span');s.className='pm-ah';s.textContent='Ahorras $'+(g-n)+' ('+Math.round((g-n)/g*100)+'%)';var v=p.querySelector('.pm-v');p.insertBefore(s,v||null)})}setInterval(f,1000);setTimeout(f,300)})();</script>
 
 <script>/* El mini-reproductor sigue sonando, pero se oculta mientras el carrusel de promociones está a la vista para no tapar precios ni botones */(function(){var io=null,vis=false;function ap(){var m=document.querySelector('.mini-repro');if(m)m.classList.toggle('pm-oculto',vis)}function ini(){var s=document.querySelector('.pc-slide');if(!s||!s.parentElement)return;io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;ap()})},{threshold:0.25});io.observe(s.parentElement);clearInterval(w)}var w=setInterval(ini,500);setInterval(ap,500)})();</script>
+<script>/* Compartir y descargar la lámina de cada promoción (usa solo el texto que ya tiene la lámina) */(function(){
+var SH='<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>',DL='<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
+function datos(s){var n=s.querySelector('.pc-nom'),p=s.querySelector('.pc-precio');if(!n||!p)return null;var m=(p.textContent.match(/\$\s*([\d,]+)/)||[])[1],r=s.querySelector('.pm-r'),a=s.querySelector('.pm-ah'),v=s.querySelector('.pm-v');return{n:n.textContent.trim(),p:'$'+m,r:r?r.textContent.trim():'',a:a?a.textContent.trim():'',v:v?v.textContent.trim():''}}
+function texto(d){return 'Promoción CENESPHE: '+d.n+' a '+d.p+(d.r?' (antes '+d.r+')':'')+(d.v?'. '+d.v:'')+'. San Pablo Huixtepec, Oaxaca. WhatsApp 951 651 6815'}
+function dibuja(d){return new Promise(function(ok){var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,W,H);var g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#0b2650');g.addColorStop(1,'#14a99a');x.fillStyle=g;x.fillRect(0,0,W,210);
+var F='Poppins,system-ui,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.font='800 78px '+F;x.fillText('CENESPHE',W/2,108);x.font='500 38px '+F;x.fillText('Servir con calidez',W/2,168);
+x.fillStyle='#e11d48';var bw=300;x.beginPath();if(x.roundRect)x.roundRect(W/2-bw/2,262,bw,64,32);else x.rect(W/2-bw/2,262,bw,64);x.fill();x.fillStyle='#fff';x.font='800 36px '+F;x.fillText('PROMOCIÓN',W/2,307);
+x.fillStyle='#0b2650';var ws=d.n.split(' '),ls=[],l='';x.font='800 84px '+F;ws.forEach(function(w){var t=l?l+' '+w:w;if(x.measureText(t).width>940&&l){ls.push(l);l=w}else l=t});ls.push(l);var y=450;ls.slice(0,4).forEach(function(t){x.fillText(t,W/2,y);y+=96});
+y=Math.max(y+60,760);x.fillStyle='#14a99a';x.font='800 230px '+F;x.fillText(d.p,W/2,y);y+=84;
+if(d.r){x.fillStyle='#6b7c93';x.font='600 66px '+F;x.fillText(d.r,W/2,y);var w=x.measureText(d.r).width;x.fillRect(W/2-w/2,y-24,w,5);y+=84}
+if(d.a){x.fillStyle='#dcfce7';var aw=x.measureText(d.a).width;x.font='700 46px '+F;aw=x.measureText(d.a).width+70;x.beginPath();if(x.roundRect)x.roundRect(W/2-aw/2,y-48,aw,76,38);else x.rect(W/2-aw/2,y-48,aw,76);x.fill();x.fillStyle='#166534';x.fillText(d.a,W/2,y+4);y+=92}
+if(d.v){x.fillStyle='#0f766e';x.font='600 44px '+F;x.fillText(d.v,W/2,y)}
+x.fillStyle='#0b2650';x.fillRect(0,H-150,W,150);x.fillStyle='#fff';x.font='700 44px '+F;x.fillText('WhatsApp 951 651 6815',W/2,H-85);x.font='500 32px '+F;x.fillText('San Pablo Huixtepec, Oaxaca',W/2,H-35);
+c.toBlob(function(b){ok(b)},'image/png')})}
+function nombre(d){return 'cenesphe-'+d.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png'}
+function bajar(d){dibuja(d).then(function(b){if(!b)return;var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nombre(d);document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500)})}
+function compartir(d){var t=texto(d),u=location.href.split('#')[0].split('?')[0];dibuja(d).then(function(b){var f=null;try{if(b)f=new File([b],nombre(d),{type:'image/png'})}catch(e){}
+if(navigator.share){var o={title:'CENESPHE: '+d.n,text:t,url:u};if(f&&navigator.canShare&&navigator.canShare({files:[f]}))o={title:o.title,text:t+' '+u,files:[f]};navigator.share(o).catch(function(){});return}
+var w='https://wa.me/?text='+encodeURIComponent(t+' '+u);window.open(w,'_blank','noopener')})}
+function boton(h,et,fn){var b=document.createElement('button');b.type='button';b.innerHTML=h;b.setAttribute('aria-label',et);b.title=et;b.addEventListener('click',function(e){e.stopPropagation();fn()});return b}
+function f(){document.querySelectorAll('.pc-slide').forEach(function(s){if(s.querySelector('.pm-acc'))return;var c=s.querySelector('.pc-cuerpo');if(!c||!s.querySelector('.pc-precio'))return;var d=datos(s);if(!d)return;var w=document.createElement('div');w.className='pm-acc';w.appendChild(boton(SH,'Compartir promoción',function(){compartir(datos(s))}));w.appendChild(boton(DL,'Descargar lámina',function(){bajar(datos(s))}));c.appendChild(w)})}
+setInterval(f,1000);setTimeout(f,300)})();</script>
+
 </body>
                                </html>
 
