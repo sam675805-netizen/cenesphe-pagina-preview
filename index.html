@@ -1415,7 +1415,7 @@ setInterval(f,1000);setTimeout(f,300)})();</script>
   var m=document.querySelector('.mini-repro');if(!m||m.__pm6)return;
   var mv=m.querySelector('video'),lista=m.querySelector('.mr-lista');if(!mv||!lista)return;m.__pm6=1;
   var ah=document.createElement('div');ah.className='mr-ahora';
-  ah.style.cssText='background:#0b2650;color:#fff;font:700 .72rem/1.2 sans-serif;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  ah.style.cssText='background:#0b2650;color:#fff;font:700 .72rem/1.2 sans-serif;padding:4px 6px;font-size:.62rem;word-break:break-word';
   m.insertBefore(ah,lista);
   setInterval(function(){
    var sc=mv.getAttribute('src'),pl=window.__cenePL,t='';
