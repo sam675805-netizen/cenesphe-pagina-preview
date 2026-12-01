@@ -1256,7 +1256,7 @@ document.querySelectorAll('[data-abrir-chat]').forEach(function(a){a.addEventLis
 </script>
 <script>/* Ahorro calculado con los precios de los datos (normal menos promo), sin inventar */(function(){function f(){document.querySelectorAll('.pc-slide .pc-precio').forEach(function(p){if(p.querySelector('.pm-ah'))return;var r=p.querySelector('.pm-r');if(!r)return;var n=parseFloat((p.textContent.match(/\$\s*([\d,]+)/)||[])[1].replace(/,/g,'')),g=parseFloat(r.textContent.replace(/[^\d.]/g,''));if(!(g>n&&n>0))return;var s=document.createElement('span');s.className='pm-ah';s.textContent='Ahorras $'+(g-n)+' ('+Math.round((g-n)/g*100)+'%)';var v=p.querySelector('.pm-v');p.insertBefore(s,v||null)})}setInterval(f,1000);setTimeout(f,300)})();</script>
 
-<script>/* El mini-reproductor sigue sonando, pero se oculta mientras el carrusel de promociones está a la vista para no tapar precios ni botones */(function(){var io=null,vis=false;function ap(){var m=document.querySelector('.mini-repro');if(m)m.classList.toggle('pm-oculto',vis)}function ini(){var s=document.querySelector('.pc-slide');if(!s||!s.parentElement)return;io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;ap()})},{threshold:0.25});io.observe(s.parentElement);clearInterval(w)}var w=setInterval(ini,500);setInterval(ap,500)})();</script>
+<script>/* El mini-reproductor sigue sonando, pero se oculta mientras el carrusel de promociones está a la vista para no tapar precios ni botones */(function(){var io=null,vis=false;function ap(){var m=document.querySelector('.mini-repro');if(m)m.classList.remove('pm-oculto')}function ini(){var s=document.querySelector('.pc-slide');if(!s||!s.parentElement)return;io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;ap()})},{threshold:0.25});io.observe(s.parentElement);clearInterval(w)}var w=setInterval(ini,500);setInterval(ap,500)})();</script>
 <script>/* Compartir y descargar la lámina de cada promoción (usa solo el texto que ya tiene la lámina) */(function(){
 var SH='<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>',DL='<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
 function datos(s){var n=s.querySelector('.pc-nom'),p=s.querySelector('.pc-precio');if(!n||!p)return null;var m=(p.textContent.match(/\$\s*([\d,]+)/)||[])[1],r=s.querySelector('.pm-r'),a=s.querySelector('.pm-ah'),v=s.querySelector('.pm-v');return{n:n.textContent.trim(),p:'$'+m,r:r?r.textContent.trim():'',a:a?a.textContent.trim():'',v:v?v.textContent.trim():''}}
@@ -1435,7 +1435,20 @@ if(on){document.documentElement.style.setProperty('--pm7h',Math.round(m.getBound
 </script>
 
 <style id="pm10-css">.mapa:has(.leaflet-popup) .mapa-fila,.mapa:has(.leaflet-popup) .mapa-sat-thumb,.mapa:has(.leaflet-popup) .mapa-volver,.mapa:has(.leaflet-popup) .leaflet-control-zoom{visibility:hidden!important}</style>
-</body>
+<script id="pm12-js">
+(function(){var auto=false;
+function carVisible(){var s=document.getElementById('promo-carrusel');if(!s)return false;var r=s.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
+setInterval(function(){var m=document.querySelector('.mini-repro');if(!m)return;
+ if(!m.classList.contains('visible'))m.classList.add('visible');
+ m.classList.remove('pm-oculto');
+ var mb=m.querySelector('[data-a=min]');if(!mb)return;
+ var cv=carVisible();
+ if(cv&&!auto&&!m.classList.contains('min')){auto=true;mb.click()}
+ else if(!cv&&auto){auto=false;if(m.classList.contains('min'))mb.click()}
+},400);
+document.addEventListener('visibilitychange',function(){var m=document.querySelector('.mini-repro');if(m&&!document.hidden)m.classList.add('visible')});
+})();
+</script>\n</body>
                                </html>
 
 
